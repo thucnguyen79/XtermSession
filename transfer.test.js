@@ -1,0 +1,23 @@
+const test=require('node:test'), assert=require('node:assert/strict')
+const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os')
+const {stageFile,uploadFiles,cleanupStaged}=require('./transfer')
+test('drop and drag file staging, cancellation, invalid Windows names',async t=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'xt-test-'))
+ const src=path.join(dir,'cấu hình.txt')
+ await fs.writeFile(src,'hello')
+ t.after(async()=>{cleanupStaged();await fs.unlink(src);await fs.rmdir(dir)})
+ const files=new Map()
+ const s={async file(op,name,local){
+   if(op==='put')files.set(name,await fs.readFile(local))
+   if(op==='get')await fs.writeFile(local,files.get(name))
+ }}
+ assert.equal(await uploadFiles(s,'/data',[src],()=>false),0)
+ assert.equal(files.size,0)
+ assert.equal(await uploadFiles(s,'/data',[src],()=>true),1)
+ const file=await stageFile(s,'/data/cấu hình.txt')
+ assert.equal(await fs.readFile(file,'utf8'),'hello')
+ await assert.rejects(stageFile(s,'/data/COM1.txt'))
+ await assert.rejects(uploadFiles(s,'/data',[dir],()=>true))
+ cleanupStaged()
+ await assert.rejects(fs.stat(file))
+})

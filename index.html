@@ -1,0 +1,79 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'">
+<title>Xterm Session</title>
+<link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css"><link rel="stylesheet" href="node_modules/codemirror/lib/codemirror.css">
+<link rel="stylesheet" href="node_modules/codemirror/theme/material-darker.css">
+<link rel="stylesheet" href="node_modules/codemirror/addon/dialog/dialog.css">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><b id="logo">&gt;_</b>Xterm Session</header>
+<nav>
+<button id="toggle" data-i="panel-left" title="Thanh bên"></button>
+<button id="new" class="primary" data-i="plus">Phiên mới</button>
+<button id="local" data-i="square-terminal">Terminal mới</button>
+<button id="window" data-i="app-window" title="Cửa sổ mới"></button>
+<button id="detach" data-i="external-link" title="Tách tab hiện tại"></button>
+<button id="workspace" data-i="panels-top-left" title="Lưu hoặc mở không gian làm việc">Workspace</button>
+<button id="history" data-i="history" title="Lịch sử kết nối"></button>
+<button id="manager" data-i="list-tree" title="Quản lý phiên và cấu hình"></button>
+<i></i>
+<button id="macro" data-i="circle-dot">Macro</button>
+<button id="broadcast" data-i="radio">Gửi lệnh</button>
+<span></span>
+<button id="terminalMenu" data-i="ellipsis" title="Menu terminal · Shift + chuột phải"></button>
+<button id="monitor" data-i="activity" title="Hiện / ẩn trạng thái máy"></button>
+<button data-layout="one" data-i="square" title="Một ô"></button>
+<button data-layout="cols" data-i="columns-2" title="Hai cột"></button>
+<button data-layout="rows" data-i="rows-2" title="Hai hàng"></button>
+<button data-layout="grid" data-i="grid-2x2" title="Bốn ô"></button>
+<i></i><button id="settings" data-i="settings" title="Cài đặt"></button>
+</nav>
+<main><aside>
+<div id="sessionsPanel" class="sidePanel">
+<div class="heading"><button id="sessionsToggle" class="fold" data-i="chevron-down" aria-controls="sessionsBody" aria-expanded="true">Quản lý phiên</button><button id="groups" data-i="folder-plus" title="Quản lý nhóm"></button><button id="transfer" data-i="arrow-left-right" title="Nhập / xuất cấu hình"></button></div>
+<div id="sessionsBody">
+<button id="vault" data-i="lock-keyhole">Kho đăng nhập</button>
+<label class="search"><img src="node_modules/lucide-static/icons/search.svg"><input id="filter" placeholder="Tìm phiên…" type="search"></label>
+<section id="profiles"></section>
+</div></div>
+<div id="splitter" role="separator" aria-label="Chia chiều cao Quản lý phiên và SFTP" aria-orientation="horizontal" tabindex="0" title="Kéo để chia chiều cao · Nhấp đúp để chia đều" hidden></div>
+<div id="filesPanel" class="sidePanel" hidden>
+<div class="heading"><button id="filesToggle" class="fold" data-i="chevron-down" aria-controls="sftp" aria-expanded="true">SFTP</button><div id="fileTools"></div></div>
+<section id="sftp"></section>
+</div>
+</aside>
+<div id="widthGrip" role="separator" aria-label="Chiều rộng thanh bên" aria-orientation="vertical" tabindex="0" title="Kéo ngang để chỉnh chiều rộng · Nhấp đúp để đặt lại"></div>
+<article><div id="tabs"></div>
+<div id="findBar" hidden><input type="search" placeholder="Tìm trong terminal" aria-label="Tìm trong terminal"><output></output><button data-i="case-sensitive" title="Phân biệt hoa và thường"></button><button data-i="chevron-up" title="Trước · Shift+Enter"></button><button data-i="chevron-down" title="Tiếp · Enter"></button><button data-i="x" title="Đóng · Esc"></button></div>
+<div id="panes"></div><div id="metrics" hidden></div></article></main>
+<footer><em></em><strong></strong><span></span><small></small><i></i>UTF-8<i></i>Xterm Session 0.5.2</footer>
+<dialog><form><h2></h2><div id="fields"></div><div class="actions"><button type="button" id="cancel">Hủy</button><button class="primary" id="ok">Lưu</button></div></form></dialog>
+<div id="toast" hidden></div>
+<script src="node_modules/@xterm/xterm/lib/xterm.js"></script><script src="node_modules/@xterm/addon-fit/lib/addon-fit.js"></script><script src="ui.js"></script>
+<script src="node_modules/codemirror/lib/codemirror.js"></script>
+<script src="node_modules/codemirror/addon/mode/simple.js"></script>
+<script src="node_modules/codemirror/addon/dialog/dialog.js"></script>
+<script src="node_modules/codemirror/addon/search/searchcursor.js"></script>
+<script src="node_modules/codemirror/addon/search/search.js"></script>
+<script src="node_modules/codemirror/mode/shell/shell.js"></script>
+<script src="node_modules/codemirror/mode/powershell/powershell.js"></script>
+<script src="node_modules/codemirror/mode/python/python.js"></script>
+<script src="node_modules/codemirror/mode/javascript/javascript.js"></script>
+<script src="node_modules/codemirror/mode/yaml/yaml.js"></script>
+<script src="node_modules/codemirror/mode/xml/xml.js"></script>
+<script src="node_modules/codemirror/mode/css/css.js"></script>
+<script src="node_modules/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+<script src="node_modules/codemirror/mode/sql/sql.js"></script>
+<script src="node_modules/codemirror/mode/markdown/markdown.js"></script>
+<script src="node_modules/codemirror/mode/properties/properties.js"></script>
+<script src="node_modules/codemirror/mode/nginx/nginx.js"></script>
+<script src="node_modules/codemirror/mode/dockerfile/dockerfile.js"></script>
+<script src="node_modules/@xterm/addon-serialize/lib/addon-serialize.js"></script>
+<script src="node_modules/@xterm/addon-search/lib/addon-search.js"></script>
+<script src="terminal-text.js"></script>
+<script src="highlight.js"></script>
+<script src="terminal-tools.js"></script>
+<script src="files.js"></script>
+<script src="sidebar.js"></script>
+<script src="workspace.js"></script>
+<script src="remote.js"></script><script src="manage.js"></script></body></html>

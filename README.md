@@ -1,0 +1,122 @@
+# Xterm Session 0.5.2
+
+## Tô màu terminal
+
+Mặc định **Đầy đủ** nhận diện biến, từ khóa shell, lệnh thông dụng, địa chỉ IP, MAC, đường dẫn, trạng thái và lỗi SSH. Bấm **Shift + chuột phải → Tô màu cú pháp** để đổi cho tab hiện tại. Để lưu mặc định, mở **Cài đặt → Chuột, phím tắt và cảnh báo dán → Tô màu đầu ra**. Các lựa chọn đã lưu được giữ lại. Màu được áp dụng theo mẫu văn bản trên màn hình terminal chính, không thay đổi dữ liệu gửi đến máy chủ, nội dung sao chép hay log.
+
+## Thao tác nhanh trong terminal
+
+- Kéo đường dọc giữa thanh bên và terminal. Ứng dụng nhớ chiều rộng khi mở lại. Có thể chọn đường phân cách bằng Tab rồi dùng ← hoặc →. Nhấp đúp để trở về 288 px.
+- Bôi đen để tự sao chép. Dán bằng chuột phải, chuột giữa, Shift+Insert hoặc Ctrl+Shift+V. Ctrl+V mặc định gửi ký tự điều khiển tới shell.
+- Dùng **Shift + chuột phải**, Shift+F10 hoặc nút **…** để mở menu. Tại đây có sao chép toàn bộ vùng cuộn, sao chép vùng chọn dạng RTF, phông chữ, tô màu log, IP và đường dẫn, toàn màn hình, xóa lịch sử cuộn, đặt lại terminal, macro, lệnh đặc biệt và nhật ký sự kiện của tab.
+- Ctrl+Shift+C sao chép vùng chọn. Ctrl+Shift+F tìm kiếm. Ctrl+Space mở macro. Ctrl+Shift+S lưu TXT. Chọn **Lưu định dạng RTF** trong menu để giữ định dạng. Ctrl+Shift+P mở hộp thoại in, có thể chọn Microsoft Print to PDF nếu có.
+- **Cài đặt → Chuột, phím tắt và cảnh báo dán** áp dụng mặc định. **… → Cài đặt tab này** chỉnh riêng phiên đang mở. Tắt dán bằng chuột phải để luôn mở menu. Nhấn tổ hợp mới trong ô phím dán hoặc Backspace để đặt lại.
+- Trước khi dán, có thể sửa nội dung hoặc hủy nếu ứng dụng phát hiện xuống dòng, ký tự dễ nhầm hoặc ẩn, chuyển dữ liệu vào trình thông dịch, ghi vào hồ sơ shell, giải nén vào thư mục hệ thống hay URL HTTP hoặc rút gọn. Sáu nhóm cảnh báo có thể bật tắt độc lập. Các mẫu nhận diện có thể bỏ sót lệnh nguy hiểm.
+- **Ghi đầu ra vào tệp** ghi nối tiếp cho đến khi dừng hoặc ngắt kết nối. Tệp log có thể chứa dữ liệu nhạy cảm. **Nhật ký sự kiện** giữ tối đa 300 sự kiện gần nhất của tab.
+
+## Theo dõi và quản lý
+
+- Thanh thông số ở dưới terminal tự hiện trên SSH và shell cục bộ. Bấm biểu tượng nhịp hoạt động để ẩn hoặc hiện. Ứng dụng ghi nhớ lựa chọn theo hồ sơ phiên hoặc loại shell. Trên SSH Linux, tab đang xem mở kênh exec riêng để lấy hai mẫu đầu cách nhau khoảng một giây, sau đó cập nhật mỗi 5 giây. Cần quyền đọc /proc và các tiện ích hệ thống. CPU và tốc độ mạng cần hai lần đo. Terminal cục bộ hiển thị CPU, RAM, tên máy, người dùng và thời gian chạy của Windows.
+- **Quản lý phiên và cấu hình** cho phép chuyển tab, mở thêm phiên, ngắt hoặc kết nối lại. Chọn **Quản lý cấu hình** để tạo bản JSON, xem trước khi nhập, mở thư mục configs trong Explorer hoặc đưa bản cũ vào Thùng rác. Bản JSON chứa hồ sơ phiên, nhóm và tùy chọn giao diện. Mật khẩu, khóa riêng và macro nằm ngoài bản sao này.
+- Trong khung SFTP, dùng chuột phải trên tệp hoặc thư mục để sao chép đường dẫn, đổi tên hoặc xóa. Dùng menu thư mục để tạo thư mục hoặc tệp trống.
+- Trên SSH hoặc Serial có hỗ trợ ZMODEM, chọn **Gửi tệp ZMODEM**, chọn tệp rồi chạy `rz` ở đầu bên kia. Để tải xuống, chọn **Nhận tệp ZMODEM**, chạy `sz tên_tệp` ở đầu bên kia và chọn nơi lưu. Mỗi tệp tối đa 64 MiB. Sau 2 phút không có dữ liệu, ứng dụng hủy chờ.
+
+## Thanh bên
+
+- Mỗi phiên chiếm một dòng. Rê chuột hoặc dùng Tab để hiện các nút yêu thích, sửa và xóa. Di chuột lên tên bị rút gọn để xem tên đầy đủ.
+- Bấm tiêu đề **Quản lý phiên** hoặc **SFTP** để thu gọn và mở lại từng khung. Khung SFTP xuất hiện khi phiên SSH đang chọn hỗ trợ SFTP. Thu gọn không ngắt kết nối.
+- Khi cả hai khung đang mở, kéo thanh ngang giữa chúng lên hoặc xuống. Nhấp đúp để chia đều. Có thể dùng Tab để chọn thanh ngang rồi nhấn ↑ hoặc ↓. Ứng dụng ghi nhớ tỉ lệ và trạng thái thu gọn.
+
+## Nhập từ MobaXterm
+
+Bấm biểu tượng hai mũi tên cạnh **Quản lý phiên**, chọn **Nhập JSON / MobaXterm**, mở tệp `.mxtsessions`, xem danh sách rồi bấm **Nhập**. Phiên SSH trong Bookmarks được nhập với tên, nhóm, máy chủ, cổng và tên đăng nhập. Phiên trùng được bỏ qua. Không tự kết nối, nhập mật khẩu, macro, lệnh khởi động hay cấu hình tunnel.
+
+Ứng dụng chỉ đối chiếu đường dẫn khóa dạng `_ProfileDir_` trong .ssh và Downloads với tên khóa id_* hoặc tệp .pem đã tồn tại. Không sao chép nội dung khóa. Nếu gặp khóa công khai .pub hoặc không xác định được đường dẫn, hãy chọn khóa riêng tương ứng trong hộp sửa phiên trước khi kết nối.
+
+Mở **XtermSession.exe** trên Windows x64. Bấm **Phiên mới**, chọn giao thức, nhập cấu hình rồi chọn **Lưu phiên**. Bấm tên phiên ở cột trái để kết nối. Tìm theo tên, giao thức, nhóm hoặc địa chỉ.
+
+| Giao thức | Cổng gợi ý | Cách sử dụng |
+|---|---|---|
+| SSH | 22 | Terminal, SFTP bên cạnh, jump host và chuyển tiếp cổng |
+| RDP | 3389 | Màn hình Windows trong tab. Có thể điền DOMAIN\\user. Xác thực qua Microsoft RDP Client Control |
+| VNC | 5900 | Nhập cổng TCP của máy chủ, ví dụ 5901 cho màn hình số 1. Nhập mật khẩu khi mở |
+| Telnet | 23 | Terminal văn bản, thương lượng echo, loại terminal và kích thước cửa sổ |
+| Serial | COM | Chọn hoặc nhập cổng. Mặc định 9600 baud, 8 bit, không parity, 1 stop bit. Hỗ trợ RTS/CTS và XON/XOFF |
+| SFTP | 22 | Tab quản lý tệp độc lập, không mở shell. Hỗ trợ jump host, khóa riêng và sửa tệp UTF-8 |
+| FTP | 21 | Duyệt thư mục và tải tệp hai chiều ở chế độ thụ động |
+| FTPS | 21 hoặc 990 | Chọn Explicit hoặc Implicit, sử dụng chứng chỉ được máy khách tin cậy |
+
+Trong tab tệp, bấm thư mục để mở hoặc gõ đường dẫn rồi nhấn Enter. Các nút phía trên dùng để lên thư mục cha, tải lại và tải lên. Mũi tên bên phải từng tệp dùng để tải xuống. Bấm tên tệp FTP/FTPS cũng sẽ tải xuống. Chỉ các tab terminal hỗ trợ macro và gửi lệnh đồng thời.
+
+Kho tài khoản dùng cho SSH, SFTP và FTPS. Tránh nhập bí mật qua Telnet và FTP vì dữ liệu truyền dạng rõ. Chỉ dùng VNC trên mạng riêng đáng tin cậy hoặc VPN. Ứng dụng không tự tạo đường hầm VNC. RDP cần Windows có Microsoft RDP Client Control phiên bản 10 và .NET Framework 4.x. Giữ tệp RdpHost.exe trong resources/app khi sao chép ứng dụng.
+
+## Điểm mới trong v0.4
+
+### Tệp và thư mục
+
+- Kéo một hay nhiều tệp từ Windows Explorer vào danh sách SFTP, FTP hoặc FTPS. Kiểm tra thư mục đích rồi xác nhận. Tệp trùng tên sẽ bị ghi đè. Chưa hỗ trợ kéo cả thư mục.
+- Để tải xuống, kéo tên một tệp sang Explorer và giữ chuột cho đến khi tải xong bản tạm. Ứng dụng lưu tệp trong thư mục tạm của Windows, dọn sau 30 phút hoặc khi thoát bình thường. Dùng nút tải xuống cho tệp lớn hoặc nếu đã nhả chuột trước khi quá trình tải kết thúc.
+- Trong phiên SSH, khung SFTP theo đường dẫn do shell gửi qua OSC 7. Bấm biểu tượng liên kết để bật hoặc tắt. Nếu Bash không gửi OSC 7, chọn bật thông báo Bash khi đang ở dấu nhắc trống và xem lệnh trước khi áp dụng. Lệnh chỉ tác động đến phiên Bash hiện tại. Với shell khác, hãy sử dụng hỗ trợ OSC 7 của shell. Đồng bộ một chiều từ terminal sang SFTP.
+- Bấm tệp văn bản trong SFTP để sửa bằng CodeMirror. Chọn ngôn ngữ nếu phần mở rộng không phản ánh nội dung. Dùng Ctrl+F để tìm và Ctrl+S để lưu. Trước khi ghi, trình sửa đọc lại tệp để kiểm tra thay đổi và hỏi xác nhận. Chỉ hỗ trợ UTF-8 tối đa 1 MiB. Nên giữ bản sao cho các tệp quan trọng.
+
+### Tab và workspace
+
+- Nhấp chuột phải vào tab hoặc dùng nút mũi tên **Tách tab hiện tại**. Terminal chuyển sang cửa sổ mới cùng tiến trình, nội dung hiển thị và tối đa 8.000 dòng cuộn. Tab tệp giữ kết nối và mở lại thư mục đang xem. RDP chuyển khung hiển thị Windows. Riêng VNC cần kết nối lại sau khi xác nhận. Hãy dừng macro trước khi tách tab.
+- Nhấn **Workspace**, đặt tên và lưu. Bấm **Mở** trong danh sách để khôi phục ở cửa sổ mới. Workspace nhớ thứ tự, bố cục, tab đang chọn và trạng thái thanh bên. Shell cục bộ khởi động mới, các phiên đã lưu chờ bấm **Kết nối**. Workspace chỉ lưu tham chiếu phiên hoặc tên shell, không lưu tiến trình, mật khẩu hay nội dung terminal. Phiên đã xóa được bỏ qua.
+- Bấm ngôi sao để ghim hoặc bỏ ghim phiên. Dùng biểu tượng lịch sử để xem 150 lần kết nối mạng và Serial gần nhất, mở lại hoặc xóa lịch sử. Chỉ lưu mã phiên, thời gian và kết quả. Nếu đổi tên cấu hình, lịch sử sẽ hiện tên mới. Yêu thích, lịch sử và workspace chỉ lưu trên máy hiện tại.
+- Trong **Cài đặt**, chọn chủ đề Đêm xanh, Than chì, Đại dương hoặc Ban ngày, phông chữ, cỡ chữ, màu nền terminal, màu chữ và màu con trỏ. Cài đặt hiển thị có trong JSON xuất ra. Phông chữ phụ thuộc vào máy Windows.
+
+### Điều kiện chạy RDP
+
+Nếu Windows Application Control chặn RdpHost.exe (mã 4551), RDP không khởi động được. Liên hệ quản trị viên để đánh giá tệp và quy trình ký số của tổ chức. Phiên bản 0.4 chưa ký số. Các giao thức khác không cần RdpHost.exe.
+
+## Nâng cấp từ v0.1 đến v0.3
+
+Đóng bản cũ và mở bản mới với cùng tài khoản Windows và thư mục dữ liệu. Ứng dụng đọc các hồ sơ SSH cũ chưa có nhóm vào mục **Chưa phân nhóm**. Có thể tiếp tục nhập mật khẩu thủ công. Không cần tạo kho để truy cập terminal cục bộ.
+
+### Kho đăng nhập và mật khẩu chính
+
+1. Nhấn **Kho đăng nhập → Thiết lập** ở cột trái. Nhập mật khẩu chính ít nhất 12 ký tự và xác nhận. Giữ bản sao mật khẩu ở nơi an toàn vì ứng dụng không có chức năng khôi phục.
+2. Chọn **Thêm tài khoản**. Nhập tên gợi nhớ, tên đăng nhập và mật khẩu SSH hoặc cụm mật khẩu của khóa riêng.
+3. Mở kho trước khi tạo hoặc sửa phiên SSH. Chọn tài khoản trong **Thông tin đăng nhập**. Với xác thực bằng khóa, chọn thêm đường dẫn khóa riêng. Mật khẩu máy trung gian vẫn nhập riêng khi kết nối.
+4. Mở kho để chỉnh sửa hoặc xóa tài khoản, đổi mật khẩu chính hoặc khóa ngay. Sửa tài khoản ảnh hưởng đến mọi phiên liên kết trong lần kết nối kế tiếp. Gỡ các liên kết trước khi xóa. Khi sửa tài khoản, để trống mật khẩu để giữ nguyên giá trị.
+
+Kho dùng chung giữa các cửa sổ. Kho tự khóa khi Windows khóa màn hình, máy ngủ hoặc sau 15 phút kể từ lần mở, cập nhật hoặc dùng tài khoản. Khóa kho không ngắt SSH và không khóa giao diện. Tệp vault.json trong thư mục dữ liệu dùng AES-256-GCM với khóa dẫn xuất bằng scrypt. Cấu hình phiên, thông điệp và macro vẫn ở dạng rõ. Tránh ghi bí mật vào các trường này.
+
+### Nhóm và chuyển cấu hình
+
+- Nhấn biểu tượng thư mục có dấu cộng cạnh **Quản lý phiên** để tạo, đổi tên hoặc xóa nhóm. Chọn nhóm khi sửa hoặc thêm phiên. Xóa nhóm giữ lại các phiên. Nhấn tiêu đề nhóm để thu gọn. Có thể tìm theo nhóm, tên phiên hoặc máy chủ.
+- Nhấn biểu tượng hai mũi tên cạnh **Quản lý phiên** để xuất hoặc nhập JSON của Xterm Session (tối đa 10 MiB). Tệp gồm nhóm, phiên của cả 8 giao thức, máy trung gian, tunnel và cài đặt. Địa chỉ máy chủ và tên tài khoản nhập thủ công có thể đọc trực tiếp trong tệp.
+- Xem trước rồi xác nhận nhập. Nhóm trùng tên được gộp, phiên trùng tên được đánh số. Chỉ áp dụng cài đặt khi đánh dấu tùy chọn. Không tự kết nối sau khi nhập.
+- JSON không chứa kho, liên kết tài khoản, khóa riêng, đường dẫn khóa, macro hay danh sách máy chủ tin cậy. Chọn lại tài khoản và đường dẫn khóa nếu cần. Chỉ nhập cấu hình từ nguồn tin cậy và kiểm tra đích kết nối trước khi nhập mật khẩu.
+
+Bản Windows x64 có sẵn Node.js cho tiến trình shell và SSH, dùng Electron, xterm.js, node-pty, ssh2, noVNC, serialport và basic-ftp. Đây là bản thử nghiệm, chưa ký số.
+
+## Sử dụng
+
+Mở `dist\XtermSession\XtermSession.exe`. Khi sao chép ứng dụng, giữ nguyên cả thư mục XtermSession. Dữ liệu được lưu riêng theo tài khoản Windows trong thư mục userData của Electron (thường là `%APPDATA%\xterm-session`).
+
+- Mặc định mở Windows PowerShell. Chọn CMD, WSL hoặc Git Bash bên trái. WSL cần bản Linux đã cài. Git Bash cần nằm tại `C:\Program Files\Git\bin\bash.exe`.
+- Nhấn Ctrl+Shift+T để thêm tab. Các nút bố cục bên phải hiển thị một, hai hoặc bốn tab. Khi thiếu tab, ứng dụng mở thêm shell mặc định. Chọn tab để đưa vào vùng hiển thị. Cửa sổ mới mở phiên mới.
+- Chọn **Phiên mới → SSH**, nhập thông tin và lưu. Bấm tên phiên để kết nối. Bỏ trống đường dẫn khóa để dùng mật khẩu. Máy trung gian dùng mật khẩu riêng. Xác minh dấu vân tay khi kết nối lần đầu. Nếu khóa thay đổi, ứng dụng chặn kết nối. Chỉ cập nhật mục tương ứng trong hosts.json sau khi xác minh lại với quản trị viên.
+- Trong SSH tunnels, nhập mỗi dòng theo mẫu `8080 localhost 80`. Cổng 8080 chỉ lắng nghe tại 127.0.0.1 trên máy Windows và chuyển qua SSH tới cổng 80 trên máy chủ nhìn từ máy SSH. Tunnel kết thúc cùng phiên.
+- SFTP tự mở khi máy chủ hỗ trợ. Nhập đường dẫn rồi nhấn Enter hoặc bấm thư mục. Bấm tên file để sửa UTF-8 tối đa 1 MiB. Trình sửa ghi đè trực tiếp, có thể chuẩn hóa xuống dòng. Hãy giữ bản sao trước khi sửa. Dùng các nút tải lên và tải xuống để truyền file.
+- **Gửi lệnh** chạy cùng một dòng trên các phiên được đánh dấu. Kiểm tra đúng đích và dấu nhắc trước khi chạy.
+- **Macro** ghi dữ liệu nhập ở tab hiện tại. Dừng ghi và kiểm tra trước khi lưu. Phát lại gửi toàn bộ chuỗi ngay lập tức, không chờ phản hồi. Macro và cấu hình phiên lưu dạng rõ trong localStorage, không nhập bí mật khi ghi. Ứng dụng không lưu mật khẩu SSH vào hồ sơ.
+- **Cài đặt** cho phép đổi shell mặc định, cỡ chữ và thông điệp mở terminal.
+
+## Phát triển
+
+Dùng Node.js 24 trên Windows x64, .NET Framework với csc.exe và Git for Windows. Chạy `npm ci`, sau đó `npm start`. Chạy `npm run build` sau khi đóng ứng dụng để tạo thư mục dist/XtermSession. Nếu Electron chưa được tải, chạy `node node_modules/electron/install.js` trước.
+
+- `npm test` kiểm tra kho, cấu hình, SSH, SFTP độc lập, Telnet, FTP và Serial mô phỏng. Hai thử nghiệm FTPS cần OpenSSL của Git for Windows để tạo chứng chỉ cục bộ tạm thời.
+- `npm run rdp` kiểm tra nhúng Microsoft RDP Client Control và gói bắt tay đầu tiên trên localhost. Chưa kiểm thử đăng nhập vào máy Windows từ xa.
+- `npm run smoke -- --built-app` chạy giao diện từ thư mục đã đóng gói với dữ liệu tạm. Kiểm thử VNC dùng máy chủ RFB mô phỏng không yêu cầu mật khẩu.
+
+## Phạm vi tiếp theo
+
+1. Kiểm thử trên máy chủ thật với jump host, khóa riêng, truyền file lớn, VNC, RDP và tunnel.
+2. Bổ sung chính sách quản trị, cấu hình thương hiệu, ký số và cập nhật trước khi triển khai doanh nghiệp.
+3. Phát triển thêm S3, Mosh, Rlogin, XDMCP, X11 và các dịch vụ mạng. Hiện công cụ Unix phụ thuộc môi trường Git Bash hoặc WSL của người dùng.
+
+Ứng dụng không đi kèm giấy phép, hỗ trợ hay cập nhật của Mobatek.

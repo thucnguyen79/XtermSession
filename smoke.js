@@ -1,0 +1,133 @@
+const {app}=require('electron'),fs=require('fs'),path=require('path')
+const dir=fs.mkdtempSync(path.join(app.getPath('temp'),'xterm-check-'))
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows')
+app.setPath('userData',dir)
+fs.mkdirSync(path.join(dir,'exports'))
+const backup=path.join(dir,'exports','test-export.json')
+require('electron').dialog.showSaveDialog=async()=>({filePath:backup})
+require('electron').dialog.showOpenDialog=async()=>({filePaths:[backup]})
+setTimeout(()=>{console.error('timeout');app.exit(1)},55000)
+app.once('browser-window-created',(_,win)=>{
+ const wc=win.webContents
+ wc.on('console-message',d=>console.log(d.message,d.lineNumber))
+ const js=code=>wc.executeJavaScript(code)
+ wc.once('did-finish-load',async()=>{
+  try{
+   await new Promise(r=>setTimeout(r,2700))
+   console.log(await js("document.body.innerText"))
+   await js("current.term.input('echo (40+2)\\r');document.querySelector('.primary').click();document.querySelector('#cancel').click()")
+   await new Promise(r=>setTimeout(r,900))
+   console.log(await js("Array.from({length:10},(_,i)=>current.term.buffer.active.getLine(i)?.translateToString(true))"))
+   if(!await js("Array.from({length:10},(_,i)=>current.term.buffer.active.getLine(i)?.translateToString(true)).includes('42')"))throw Error('powershell')
+   await js("document.querySelector('[data-layout=cols]').click()")
+   await new Promise(r=>setTimeout(r,1200))
+   if(!await js("tabs.length===2&&tabs.every(t=>!t.state&&t.term.cols>10)"))throw Error('split')
+   const waitFor=async expression=>{
+    for(let i=0;i<80;i++){
+     if(await js(expression))return
+     await new Promise(r=>setTimeout(r,60))
+    }
+    throw Error(expression+' '+await js('JSON.stringify([dlg.innerText,current.state,current.dir,document.body.innerText.slice(-700)])'))
+   }
+   await js(`window.alert=msg=>console.error(msg)
+    window.fillForm=values=>{
+     for(const [k,v] of Object.entries(values))$('form').elements.namedItem(k).value=v
+     $('#ok').click()
+    }
+    save('profiles',[{id:'legacy',host:'localhost',port:'22',name:'Legacy',user:'tester',tunnels:[]}])
+    profiles()
+    $('#profiles details button').click()
+    if(!$('[name=password]'))throw Error('legacy')
+    $('#cancel').click()
+    $('#groups').click();fillForm({name:'Development'});$('#cancel').click()
+    $('#vault').click();fillForm({next:'temporary-demo',again:'temporary-demo'})`)
+   await waitFor("!!$('[data-private]')&&!$('#ok').disabled")
+   await js("$('#ok').click();fillForm({name:'demo',user:'tester',secret:'secret-for-test'})")
+   await waitFor("vaultState.entries.length===1&&!$('#ok').disabled")
+   await js(`$('#cancel').click();$('#new').click();$('.choices button').click()
+    $('[name=credential]').selectedIndex=1;$('[name=credential]').onchange()
+    fillForm({name:'Demo',host:'localhost',group:'Development'})
+    if(!sshProfiles()[1]?.credential)throw Error('profile')
+    $('#transfer').click();$('#fields button:last-child').click()`)
+   await waitFor("!dlg.open")
+   if(/secret-for-test|credential|temporary-demo/.test(fs.readFileSync(backup,'utf8')))throw Error('export')
+   await js("$('#transfer').click();$('#fields button').click()")
+   await waitFor("!!$('.preview')")
+   await js("$('#ok').click();run('vault','lock')")
+   await waitFor("!vaultState.unlocked&&sshProfiles().length===4&&sshProfiles()[3].name==='Demo (2)'")
+   await js("connect(sshProfiles()[1]);fillForm({password:'temporary-demo'})")
+   await waitFor("dlg.open&&$('h2').textContent.includes('Kết nối')&&!$('[name=password]')")
+   await js(`$('#cancel').click()
+    for(const [i,type] of Object.keys(protocols).entries()){
+      $('#new').click();$('.choices').children[i].click()
+      fillForm({name:type,host:type==='Serial'?'COM4':'localhost',...($('[name=user]')?{user:'dev'}:{})})
+      if(sshProfiles().at(-1).type!==type)throw Error('Form '+type)
+    }
+    $('#transfer').click();$('#fields button:last-child').click()`)
+   await waitFor('!dlg.open')
+   if(new Set(JSON.parse(fs.readFileSync(backup)).profiles.map(x=>x.type)).size!==8)throw Error('protocol export')
+   await js("$('#transfer').click();$('#fields button').click()")
+   await waitFor("!!$('.preview')")
+   await js("$('#ok').click()")
+   await waitFor("new Set(sshProfiles().slice(-8).map(x=>x.type)).size===8&&sshProfiles().length===24")
+   await js("run('ports')")
+   await require('./smoke-terminal')(js,wc,waitFor,dir)
+   await js(`star(sshProfiles()[0])
+    if(!$('.starred'))throw Error('favorites')
+    $('#settings').click()
+    fillForm({theme:'ocean',font:17,fg:'#eeeeee',bg:'#102030',accent:'#5adeba'})
+    if(current.term.options.fontSize!==17||current.term.options.theme.background!=='#102030')throw Error('theme')
+    editFile(current,'/etc/config.py','def main():\\n    return 42')
+    if($('#mode').value!=='Python'||!$('.cm-keyword'))throw Error('editor highlight')
+    $('#cancel').click()
+    current.term.input('$xtValue=8921\\r')`)
+   await new Promise(r=>setTimeout(r,450))
+   await js("$('#workspace').click();fillForm({name:'demo workspace'})")
+   const child=()=>new Promise(resolve=>app.once('browser-window-created',(_,w)=>{
+     w.webContents.on('console-message',d=>console.log('child',d.message,d.lineNumber))
+     w.webContents.once('did-finish-load',()=>resolve(w))
+   }))
+   const restore=child()
+   await js("run('workspace',read('workspaces',[])[0])")
+   const restored=await restore
+   await new Promise(r=>setTimeout(r,1300))
+   if(!await restored.webContents.executeJavaScript("tabs.length===2&&layout==='cols'&&tabs[0]===current"))throw Error('workspace')
+   restored.close()
+   const popup=child()
+   await js('detach(current)')
+   const separate=await popup
+   await waitFor('tabs.length===1')
+   await separate.webContents.executeJavaScript("current.term.input('echo ($xtValue+1)\\r')")
+   await new Promise(r=>setTimeout(r,850))
+   const lines=await separate.webContents.executeJavaScript("Array.from({length:20},(_,i)=>current.term.buffer.active.getLine(i)?.translateToString(true))")
+   console.log('Detached shell',lines)
+   if(!lines.includes('8922')||!lines.includes('42'))throw Error('detached shell')
+   separate.close()
+   await require('./smoke-sftp')(js,waitFor,wc)
+   const server=require('net').createServer(socket=>{
+     socket.on('error',()=>{})
+     socket.write('RFB 003.008\n')
+     let state=0
+     socket.on('data',()=>{
+       if(state===0)socket.write(Buffer.from([1,1]))
+       else if(state===1)socket.write(Buffer.alloc(4))
+       else if(state===2)socket.write(Buffer.from([0,64,0,64,32,24,0,1,0,255,0,255,0,255,16,8,0,0,0,0,0,0,0,1,88]))
+       else if(state===3)socket.write(Buffer.from([0,0,0,1, 0,0,0,0,0,1,0,1, 0,0,0,0, 255,255,255,0]))
+       state++
+     })
+   })
+   await new Promise(r=>server.listen(0,'127.0.0.1',r))
+   await js("launchRemote({id:'v',name:'VNC',type:'VNC',host:'127.0.0.1',port:"+server.address().port+"},{password:''})")
+   await waitFor("current.state===''&&current.node.querySelector('canvas')!==null")
+   await waitFor("current.node.querySelector('canvas').getContext('2d').getImageData(0,0,1,1).data[0]===255")
+   await waitFor("read('history',[])[0]?.success===true")
+   server.close()
+   console.log('PASS')
+   win.close()
+  }catch(e){console.error(e);app.exit(1)}
+ })
+})
+require(process.argv.includes('--built-app')?'./dist/XtermSession/resources/app/main':'./main')
+
+
+
