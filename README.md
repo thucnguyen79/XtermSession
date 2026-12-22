@@ -1,4 +1,14 @@
-# Xterm Session 0.5.2
+# Xterm Session 0.6.0
+
+## Tùy chỉnh quy tắc tô màu
+
+Mở **Cài đặt → Tùy chỉnh tô màu terminal** hoặc **Shift + chuột phải → Tô màu cú pháp → Tùy chỉnh quy tắc**.
+
+1. Chọn một trong 11 nhóm có sẵn hoặc bấm **Thêm nhóm**. Có thể nhân đôi, bật tắt, đổi tên hoặc xóa nhóm.
+2. Với **Từ khóa**, nhập các cụm như `deploy OK, build passed` cách nhau bằng dấu phẩy hoặc xuống dòng. Chế độ này tìm chuỗi nguyên văn, kể cả trong từ dài hơn. Với **Regex**, dùng biểu thức JavaScript như `\bHTTP [45]\d{2}\b` không kèm dấu gạch chéo bao ngoài. Mặc định không phân biệt hoa thường.
+3. Chọn màu cho nền sáng và tối. Dán văn bản thử vào **Xem trước**. Di chuột trên đoạn có màu để xem tên nhóm. Khi hai nhóm khớp cùng đoạn, nhóm ở trên được ưu tiên. Dùng mũi tên để đổi thứ tự.
+4. Chọn **Đầy đủ**, **Nhật ký** hoặc **Tắt**. Chế độ Nhật ký chỉ dùng nhóm được đánh dấu **Dùng cả trong Nhật ký**. Bấm **Lưu cho mọi phiên** để áp dụng ngay cho các tab terminal hiện tại và đặt mặc định cho các phiên mở sau trên cùng hồ sơ ứng dụng. Các quy tắc lưu cục bộ, chưa có trong tệp JSON xuất phiên.
+5. **Hủy** bỏ thay đổi chưa lưu. **Khôi phục ban đầu** nạp lại 11 nhóm gốc để xem trước khi lưu. Nếu regex quá chậm khiến tô màu tạm dừng, hãy sửa hoặc tắt nhóm đó rồi lưu lại.
 
 ## Tô màu terminal
 

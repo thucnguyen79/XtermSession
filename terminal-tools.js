@@ -125,21 +125,60 @@ findButtons[0].onclick=()=>{findButtons[0].classList.toggle('active');findText(f
 findButtons[1].onclick=()=>findText(true)
 findButtons[2].onclick=()=>findText()
 findButtons[3].onclick=closeFind
+let highlightRules=read('highlightRules',defaultRules())
+let highlighter,scanQueue=Promise.resolve(),highlightPaused=false
+// One worker per window. A slow user expression must never block terminal input.
+function scanAsync(lines,rules,mode){
+ const task=scanQueue.then(()=>new Promise((resolve,reject)=>{
+   highlighter??=new Worker('highlight.js')
+   const fail=message=>{
+     clearTimeout(timer)
+     highlighter.terminate();highlighter=null
+     reject(Error(message))
+   }
+   let timer=setTimeout(()=>fail('Không khởi động được bộ tô màu.'),10000)
+   highlighter.onerror=e=>fail(e.message)
+   highlighter.onmessage=({data})=>{
+     clearTimeout(timer)
+     if(data.started){
+       timer=setTimeout(()=>fail('Quá thời gian tô màu. Hãy kiểm tra lại regex.'),900)
+       return
+     }
+     if(data.error)reject(Error(data.error))
+     else resolve(data.matches)
+   }
+   highlighter.postMessage({lines,rules,mode})
+ }))
+ scanQueue=task.catch(()=>{})
+ return task
+}
+function refreshHighlights(){
+ highlightRules=read('highlightRules',defaultRules())
+ highlightPaused=false
+ for(const tab of tabs)if(tab.term){
+   if(tab.custom)delete tab.custom.highlight
+   highlightOutput(tab)
+ }
+}
+window.addEventListener('storage',e=>{if(e.key==='highlightRules'||e.key==='highlightRevision')refreshHighlights()})
 function highlightOutput(t){
+ if(t.scanning){t.rescan=true;return}
  if(t.paint)return
- t.paint=requestAnimationFrame(()=>{
+ t.paint=requestAnimationFrame(async()=>{
    t.paint=null
    const mode=termPrefs(t).highlight,term=t.term
    const old=t.marks||new Map(),marks=new Map()
-   t.marks=marks
-   if(mode!=='off'&&tabs.includes(t)&&!t.node.hidden&&term.buffer.active.type==='normal'){
+   if(!tabs.includes(t))return
+   if(!highlightPaused&&mode!=='off'&&!t.node.hidden&&term.buffer.active.type==='normal'){
      const b=term.buffer.active
      const bg=term.options.theme.background
      const [r,g,blue]=bg.slice(1).match(/../g).map(x=>parseInt(x,16))
-     const colors=terminalColors[r*.299+g*.587+blue*.114>145?'light':'dark']
-     const bottom=Math.min(b.length,b.viewportY+term.rows)
+     const palette=r*.299+g*.587+blue*.114>145?'light':'dark'
+     const rules=highlightRules,blocks=[],lines=[]
+     const top=b.viewportY,cols=term.cols,base=b.baseY
+     const bottom=Math.min(b.length,top+term.rows)
      // Join wrapped rows for matching, but decorate each physical row independently.
-     for(let y=Math.max(0,b.viewportY-1);y<bottom&&marks.size<1200;){
+     for(let y=Math.max(0,top-1);y<bottom;){
        let text=''
        const rows=[]
        do{
@@ -148,8 +187,22 @@ function highlightOutput(t){
          text+=row.translateToString(!b.getLine(y+1)?.isWrapped)
          y++
        }while(y<=bottom&&b.getLine(y)?.isWrapped&&rows.length<64)
+       blocks.push(rows);lines.push(text)
+     }
+     let results
+     t.scanning=true
+     try{results=await scanAsync(lines,rules,mode)}
+     catch(e){highlightPaused=true;notify(e.message);results=[]}
+     finally{
+       t.scanning=false
+       if(t.rescan){t.rescan=false;highlightOutput(t)}
+     }
+     if(!tabs.includes(t)||rules!==highlightRules)return
+     if(t.node.hidden||term.buffer.active!==b||b.viewportY!==top||b.baseY!==base||term.cols!==cols||top+term.rows!==bottom)results=[]
+     for(const [n,tokens] of results.entries()){
+       const rows=blocks[n]
        let i=0
-       for(const token of terminalTokens(text,mode)){
+       for(const token of tokens){
          if(marks.size>=1200)break
          while(rows[i+1]?.start<=token.start)i++
          for(let j=i;j<rows.length&&rows[j].start<token.end;j++){
@@ -160,6 +213,7 @@ function highlightOutput(t){
              let pos=part.pos??part.start,x=part.x??0
              while(pos<offset&&x<term.cols){
                const c=part.row.getCell(x)
+               if(!c)return term.cols
                pos+=c.getChars().length||1
                x+=c.getWidth()||1
              }
@@ -168,7 +222,7 @@ function highlightOutput(t){
            }
            const x=column(token.start),width=column(token.end)-x
            if(width<=0)continue
-           const foregroundColor=colors[token.kind]
+           const foregroundColor=rules[token.index][palette]
            const key=[part.y,x,width,foregroundColor].join(':')
            let marker=old.get(key)
            if(!marker||marker.isDisposed||marker.line!==part.y){
@@ -182,6 +236,7 @@ function highlightOutput(t){
      }
    }
    for(const marker of old.values())marker.dispose()
+   t.marks=marks
  })
 }
 function flushSelection(t){
@@ -243,7 +298,7 @@ async function terminalMenu(t){
    ['Dán · Shift+Insert / '+opt.pasteKey,'paste',live],['Tìm · Ctrl+Shift+F','find'],[],
    ['Phông chữ',[['Tăng cỡ chữ','larger'],['Giảm cỡ chữ','smaller'],...families.map(f=>[f,'font:'+f])]],
    ['Hiển thị',[['Xóa màn hình','clear'],['Xóa lịch sử cuộn','scrollback'],['Đặt lại terminal','reset'],['Cuộn lên đầu','top'],['Cuộn xuống cuối','bottom'],['Toàn màn hình · F11','fullscreen'],['Thanh trạng thái máy','stats']]],
-   ['Tô màu cú pháp',[['Tắt','hl:off'],['Nhật ký','hl:log'],['Đầy đủ · Shell, mạng và nhật ký','hl:all']]],[],
+   ['Tô màu cú pháp',[['Tắt','hl:off'],['Nhật ký','hl:log'],['Đầy đủ · Shell, mạng và nhật ký','hl:all'],[],['Tùy chỉnh quy tắc…','rules']]],[],
    ['Chạy macro · Ctrl+Space','macro',live&&!recording],[recording?'Dừng ghi macro':'Ghi macro mới','record',live],
    [t.logging?'Dừng ghi đầu ra':'Ghi đầu ra vào tệp…','log',live],['Lưu · Ctrl+Shift+S','save'],['Lưu định dạng RTF','saveRTF'],['In / PDF · Ctrl+Shift+P','print'],[],
    ...(t.z?[['Hủy ZMODEM','zstop']]:[['Nhận tệp ZMODEM','receive',z],['Gửi tệp ZMODEM','send',z]]),[],
@@ -262,6 +317,7 @@ async function terminalAction(t,action){
  case 'menu':return terminalMenu(t)
  case 'paste':return pasteInto(t)
  case 'find':return openFind(t)
+ case 'rules':return highlightEditor()
  case 'prefs':return terminalSettings(t)
  case 'larger':case 'smaller':
    t.custom={...t.custom,font:Math.min(44,Math.max(9,term.options.fontSize+(action==='larger'?1:-1)))}

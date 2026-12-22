@@ -33,6 +33,7 @@ function settings(){
      prefs={...d,font:+d.font};save('prefs',prefs);appearance()
    })
  button(fields,'Chuột, phím tắt và cảnh báo dán…','settings',()=>terminalSettings())
+ button(fields,'Tùy chỉnh tô màu terminal…','palette',highlightEditor)
  const form=$('form').elements
  for(const [k,v] of Object.entries({family:'Consolas',theme:'midnight',...prefs}))if(form.namedItem(k))form.namedItem(k).value=v
  function colors(reset){

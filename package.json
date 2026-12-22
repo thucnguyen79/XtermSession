@@ -16,7 +16,7 @@
     "zmodem.js": "^0.1.10"
   },
   "name": "xterm-session",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "main": "main.js",
   "scripts": {
     "start": "electron .",

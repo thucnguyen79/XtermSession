@@ -3,7 +3,19 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path')
 const {pasteWarnings,rtfEscape}=require('./terminal-text')
 const {parseMetrics}=require('./metrics')
 const {ztransfer}=require('./ztransfer')
-const {terminalTokens}=require('./highlight')
+const {terminalTokens,compileRule,scanLines,defaultRules}=require('./highlight')
+test('Highlight editor priority, literals, case, regex groups and modes',()=>{
+ const rule={name:'literal',pattern:'a+b, OK\nX.Y',enabled:true,sensitive:true,regex:false}
+ const rules=[rule,...defaultRules()]
+ const match=(text,mode='all')=>scanLines([text],rules,mode)[0].map(m=>[text.slice(m.start,m.end),m.index])
+ assert.deepEqual(match('a+b A+B X.Y XAY OK'),[['a+b',0],['X.Y',0],['OK',0]])
+ assert.notEqual(match('OK','log')[0][1],0)
+ rule.enabled=false
+ assert.notEqual(match('OK')[0][1],0)
+ Object.assign(rule,{enabled:true,regex:true,pattern:'(ab)\\1|(?=empty)'})
+ assert.deepEqual(match('abab empty'),[['abab',0]])
+ assert.throws(()=>compileRule({...rule,pattern:'['}))
+})
 test('Shell, networking and SSH status highlights',()=>{
  const scan=(s,mode='all')=>Array.from(terminalTokens(s,mode),m=>[s.slice(m.start,m.end),m.kind])
  assert.deepEqual(scan('if echo $IP && true; then $(hostname) fi'),[
