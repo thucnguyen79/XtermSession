@@ -1,4 +1,17 @@
-# Xterm Session 0.6.0
+# Xterm Session 0.6.1
+
+## Quản lý tab và cửa sổ
+
+Nhấp chuột phải **trên tên tab** để mở menu. Chuột phải trong nội dung terminal vẫn dùng để dán theo cài đặt của bạn.
+
+- **Tách sang cửa sổ mới** chuyển tab sang cửa sổ riêng. Nút mũi tên trên thanh công cụ cũng tách tab đang chọn.
+- **Gộp về cửa sổ chính** đưa một tab trở về cửa sổ ứng dụng mở sớm nhất còn hoạt động.
+- **Chuyển đến cửa sổ** liệt kê số cửa sổ và tên tab đang xem. Bạn cũng có thể kéo tab đến thanh tab của cửa sổ khác hoặc kéo trong cùng thanh để sắp xếp lại. Vạch màu chỉ vị trí thả.
+- **Gộp tất cả cửa sổ vào đây** đưa các tab từ những cửa sổ còn lại về cửa sổ gọi lệnh. Nếu cửa sổ trống, hãy nhấp chuột phải vào khoảng trống trên thanh tab.
+
+Ứng dụng giữ tiến trình, lịch sử cuộn trong giới hạn đã cấu hình, kết nối và đường dẫn SFTP khi chuyển. VNC di chuyển cả khung hình và bộ giải mã. RDP cần Windows cho phép chạy RdpHost.exe. Cửa sổ nguồn tự đóng khi chuyển hết tab sang cửa sổ có sẵn. Khi tách tab cuối cùng sang cửa sổ mới, cửa sổ gốc vẫn mở để có thể gộp lại.
+
+Nếu một tab đang kết nối, đang ghi macro, truyền ZMODEM hoặc cửa sổ đang mở hộp thoại, ứng dụng giữ tab tại chỗ. Hãy hoàn tất thao tác rồi thử gộp lại. Đóng ứng dụng để cập nhật vẫn kết thúc các kết nối đang chạy.
 
 ## Tùy chỉnh quy tắc tô màu
 
@@ -71,14 +84,13 @@ Kho tài khoản dùng cho SSH, SFTP và FTPS. Tránh nhập bí mật qua Telne
 
 ### Tab và workspace
 
-- Nhấp chuột phải vào tab hoặc dùng nút mũi tên **Tách tab hiện tại**. Terminal chuyển sang cửa sổ mới cùng tiến trình, nội dung hiển thị và tối đa 8.000 dòng cuộn. Tab tệp giữ kết nối và mở lại thư mục đang xem. RDP chuyển khung hiển thị Windows. Riêng VNC cần kết nối lại sau khi xác nhận. Hãy dừng macro trước khi tách tab.
 - Nhấn **Workspace**, đặt tên và lưu. Bấm **Mở** trong danh sách để khôi phục ở cửa sổ mới. Workspace nhớ thứ tự, bố cục, tab đang chọn và trạng thái thanh bên. Shell cục bộ khởi động mới, các phiên đã lưu chờ bấm **Kết nối**. Workspace chỉ lưu tham chiếu phiên hoặc tên shell, không lưu tiến trình, mật khẩu hay nội dung terminal. Phiên đã xóa được bỏ qua.
 - Bấm ngôi sao để ghim hoặc bỏ ghim phiên. Dùng biểu tượng lịch sử để xem 150 lần kết nối mạng và Serial gần nhất, mở lại hoặc xóa lịch sử. Chỉ lưu mã phiên, thời gian và kết quả. Nếu đổi tên cấu hình, lịch sử sẽ hiện tên mới. Yêu thích, lịch sử và workspace chỉ lưu trên máy hiện tại.
 - Trong **Cài đặt**, chọn chủ đề Đêm xanh, Than chì, Đại dương hoặc Ban ngày, phông chữ, cỡ chữ, màu nền terminal, màu chữ và màu con trỏ. Cài đặt hiển thị có trong JSON xuất ra. Phông chữ phụ thuộc vào máy Windows.
 
 ### Điều kiện chạy RDP
 
-Nếu Windows Application Control chặn RdpHost.exe (mã 4551), RDP không khởi động được. Liên hệ quản trị viên để đánh giá tệp và quy trình ký số của tổ chức. Phiên bản 0.4 chưa ký số. Các giao thức khác không cần RdpHost.exe.
+Nếu Windows Application Control chặn RdpHost.exe (mã 4551), RDP không khởi động được. Liên hệ quản trị viên để đánh giá tệp và quy trình ký số của tổ chức. Bản Windows chưa ký số. Các giao thức khác không cần RdpHost.exe.
 
 ## Nâng cấp từ v0.1 đến v0.3
 

@@ -62,6 +62,18 @@ function transport(send,parent,Port=SerialPort){
    send('exit',String(msg))
  }
  const error=e=>end(e.message)
+ let acknowledge
+ function reparent(rect){
+   return new Promise((resolve,reject)=>{
+     const timeout=setTimeout(()=>acknowledge(false),5000)
+     acknowledge=ok=>{
+       clearTimeout(timeout);acknowledge=null
+       if(ok)resolve()
+       else reject(Error('Không thể chuyển cửa sổ RDP'))
+     }
+     place({...rect,confirmParent:true})
+   })
+ }
  function place(rect){
    if(child&&!closed&&child.stdin.writable)child.stdin.write(JSON.stringify(rect)+'\n')
  }
@@ -89,7 +101,8 @@ function transport(send,parent,Port=SerialPort){
          child.on('error',error)
          child.stdin.on('error',error)
          createInterface({input:child.stdout}).on('line',line=>{
-           if(line==='READY')send('ready')
+           if(line==='MOVED'||line==='REJECTED')acknowledge?.(line==='MOVED')
+           else if(line==='READY')send('ready')
            else if(line==='EMBEDDED')send('embedded')
            else last=line
          })
@@ -133,7 +146,7 @@ function transport(send,parent,Port=SerialPort){
    queue=job.catch(e=>{if(ftp?.closed)end(e.message)})
    return job
  }
- return {start,end,place,file,resize:(w,h)=>terminal?.resize(w,h),
+ return {start,end,place,reparent,file,resize:(w,h)=>terminal?.resize(w,h),
    write(d){if(closed)return;if(terminal)terminal.write(d);else stream?.write(d)}}
 }
 module.exports={transport,telnet,ports:async()=> (await SerialPort.list()).map(p=>p.path)}

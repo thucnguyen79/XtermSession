@@ -7,7 +7,7 @@ fs.cpSync('node_modules/electron/dist',output,{recursive:true,filter:s=>!s.endsW
 fs.renameSync(path.join(output,'electron.exe'),path.join(output,'XtermSession.exe'))
 fs.copyFileSync('README.md',path.join(output,'README.md'))
 fs.copyFileSync('NODE-LICENSE.txt',path.join(output,'NODE-LICENSE.txt'))
-for(const file of ['highlight-editor.js','highlight.js','terminal-tools.js','terminal-text.js','terminal-io.js','metrics.js','ztransfer.js','sidebar.js','moba.js','ssh-host.js','shell-host.js','files.js','workspace.js','transfer.js','RdpHost.exe','remote.js','transports.js','main.js','backend.js','preload.js','ui.js','manage.js','vault.js','config.js','index.html','style.css','package.json']){
+for(const file of ['tabs.js','tab-host.js','vnc-host.js','vnc.html','vnc.js','vnc-preload.js','highlight-editor.js','highlight.js','terminal-tools.js','terminal-text.js','terminal-io.js','metrics.js','ztransfer.js','sidebar.js','moba.js','ssh-host.js','shell-host.js','files.js','workspace.js','transfer.js','RdpHost.exe','remote.js','transports.js','main.js','backend.js','preload.js','ui.js','manage.js','vault.js','config.js','index.html','style.css','package.json']){
  fs.copyFileSync(file,path.join(target,file))
 }
 const icons=new Set(Array.from(['highlight-editor.js','terminal-tools.js','files.js','workspace.js','index.html','remote.js','ui.js','manage.js'].map(f=>fs.readFileSync(f,'utf8')).join(' ').matchAll(/['"]([a-z0-9-]+)['"]/g),m=>m[1]+'.svg'))

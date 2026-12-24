@@ -37,7 +37,7 @@ if(require.main===module){
  process.on('disconnect',()=>process.exit())
  process.on('message',msg=>shell.write(msg==='output'?'output row\r\n'.repeat(130)+'demo@linux:~$ ':'\x1b]7;file://localhost/demo/Hello%20World\x07'))
 }
-module.exports=async function checkSftp(js,waitFor,wc){
+module.exports=async function checkSftp(js,waitFor,wc,childWindow,back){
  const child=require('child_process').fork(__filename,[],{execPath:require.resolve('node-win-x64/bin/node.exe'),execArgv:[],windowsHide:true})
  let content
  child.on('message',msg=>content=msg.text)
@@ -113,6 +113,12 @@ module.exports=async function checkSftp(js,waitFor,wc){
      require('fs').writeFileSync(process.env.XT_PREVIEW,shot.toPNG())
    }
    await waitFor("panelPrefs.ratio>0.55&&read('panelPrefs',{}).ratio===panelPrefs.ratio")
+   const detached=childWindow()
+   await js('detach(current)')
+   const w=await detached
+   await back(w)
+   await waitFor("current.dir==='/demo/Hello World'&&$('#sftp .row button')&&plainBuffer(current.term).includes('demo@linux:~')")
+   console.log('SSH and SFTP round trip PASS')
    await js("$('#sftp .row button').click()")
    await waitFor("dlg.open&&$('#code .CodeMirror')!==null")
    await js("window.confirm=()=>true;$('.CodeMirror').CodeMirror.setValue('print(42)');$('#ok').click()")

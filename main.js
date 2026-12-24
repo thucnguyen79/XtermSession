@@ -11,19 +11,14 @@ const {terminalIO,writeLog,stopLog}=require('./terminal-io')
 const {ztransfer}=require('./ztransfer')
 const {stageFile,uploadFiles,cleanupStaged}=require('./transfer')
 app.on('will-quit',cleanupStaged)
-function create(boot=null,transfer=null){
+const {register,tabAction}=require('./tab-host')
+function create(boot=null){
  const win=new BrowserWindow({width:1280,height:800,minWidth:900,minHeight:580,backgroundColor:'#10151e',
  titleBarStyle:'hidden',titleBarOverlay:{color:'#181f2b',symbolColor:'#cdd7e4',height:40},
  webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true}})
  const wc=win.webContents, sessions=new Map()
- const owner={wc,sessions}
- let pending=transfer
- const unfreeze=route=>{
-   const events=route.events||[]
-   route.events=null
-   for(const [kind,data] of events)route.send(kind,data)
- }
- win.once('closed',()=>{if(pending)pending.fail()})
+ const owner={wc,sessions,win}
+ register(owner)
  wc.setWindowOpenHandler(()=>({action:'deny'}))
  wc.on('will-navigate',e=>e.preventDefault())
  function clear(){for(const s of sessions.values())s.end()}
@@ -76,46 +71,9 @@ function create(boot=null,transfer=null){
       return value
     }
     case 'workspace':create({workspace:id});return
-    case 'freeze':{
-      if(!s||s.route.events)throw Error('Phiên không sẵn sàng')
-      s.route.events=[]
-      s.route.timeout=setTimeout(()=>unfreeze(s.route),15000)
-      return
-    }
-    case 'thaw':if(s){clearTimeout(s.route.timeout);unfreeze(s.route)}return
-    case 'detach':{
-      if(!s?.route.events)throw Error('Không thể chuyển phiên')
-      clearTimeout(s.route.timeout)
-      return new Promise((resolve,reject)=>{
-        const route=s.route
-        let child,done=false
-        const fail=()=>{
-          if(done)return
-          done=true
-          clearTimeout(timeout)
-          unfreeze(route)
-          reject(Error('Cửa sổ mới chưa sẵn sàng'))
-          if(child&&!child.isDestroyed())child.destroy()
-        }
-        const timeout=setTimeout(fail,15000)
-        child=create({tab:args[0]},{id,fail,claim(target){
-          if(done||sessions.get(id)!==s)return false
-          done=true
-          clearTimeout(timeout)
-          sessions.delete(id)
-          target.sessions.set(id,s)
-          route.owner=target
-          unfreeze(route)
-          resolve(true)
-          return true
-        }})
-      })
-    }
-    case 'claim':{
-      if(!pending||pending.id!==id||!pending.claim(owner))throw Error('Không thể nhận phiên')
-      pending=null
-      return
-    }
+    case 'tabsReady':case 'windows':case 'gather':case 'beginDrag':case 'dropTab':case 'tabNotice':
+    case 'closeEmpty':case 'freeze':case 'thaw':case 'detach':case 'claim':case 'rejectTab':
+      return tabAction(owner,op,id,args,create)
     case 'drag':{
       const file=await stageFile(s,args[0])
       if(!wc.isDestroyed())wc.startDrag({file,icon:await app.getFileIcon(file)})
@@ -142,7 +100,10 @@ function create(boot=null,transfer=null){
     }
     case 'info':return Object.keys(shells)
     case 'ports':return ports()
-    case 'place':return s?.place?.({...args[0],parent:win.getNativeWindowHandle().readBigUInt64LE().toString()})
+    case 'place':
+      if(s?.route.vnc)return s.route.vnc.place(args[0])
+      if(s?.route.events)return
+      return s?.place?.({...args[0],parent:win.getNativeWindowHandle().readBigUInt64LE().toString()})
     case 'window':create();return
     case 'start':{
       if(s)throw Error('Trùng phiên')
@@ -155,18 +116,21 @@ function create(boot=null,transfer=null){
         if(!recipient.wc.isDestroyed())recipient.wc.send('event',id,kind,data)
       }
       function receive(kind,data){
+        if(route.vnc&&['channel','data'].includes(kind))return route.vnc.deliver(kind,data)
         if(kind==='data'){
           if(route.z)return route.z.consume(data)
           writeLog(route,data)
         }
-        if(kind==='exit'){stopLog(route);route.z?.abort()}
+        if(kind==='exit'){stopLog(route);route.z?.abort();route.vnc?.close();route.vnc=null}
         send(kind,data)
       }
       const item=['RDP','VNC','Telnet','Serial','FTP','FTPS'].includes(cfg.type)
         ?transport(receive,win.getNativeWindowHandle().readBigUInt64LE().toString()):(['SSH','SFTP'].includes(cfg.type)?sshSession:session)(receive,verify)
       item.route=route
       sessions.set(id,item)
-      item.start(cfg)
+      if(cfg.type==='VNC'){
+        route.vnc=require('./vnc-host').startView(win,item,cfg,send)
+      }else item.start(cfg)
       return
     }
     case 'end':return s?.end()

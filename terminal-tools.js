@@ -52,7 +52,7 @@ function applyTerminal(t){
  if(p.fg)Object.assign(opt.theme,{foreground:p.fg,background:p.bg,cursor:p.accent})
  t.node.style.background=opt.theme.background
  Object.assign(t.term.options,opt,{scrollback:p.scrollback})
- if(!t.node.hidden)t.fit.fit()
+ if(!t.node.hidden&&!t.restoring)t.fit.fit()
  highlightOutput(t)
 }
 async function pasteInto(t,provided){

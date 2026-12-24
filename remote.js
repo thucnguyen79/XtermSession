@@ -52,12 +52,13 @@ function setupFields(type){
 }
 function launchRemote(item,auth={},slot,adopt){
  if(['SSH','Serial','Telnet'].includes(item.type))return openTab(item,auth,slot)
- if(item.type==='VNC'&&!Object.hasOwn(auth,'password')){
+ if(!adopt&&item.type==='VNC'&&!Object.hasOwn(auth,'password')){
    modal('VNC · '+item.host,input('password','Mật khẩu VNC (nếu có)','password','autofocus'),'Kết nối',a=>launchRemote(item,a,slot))
    return
  }
  const node=box($('#panes'),'pane remote'),id=adopt?.id||crypto.randomUUID()
  const t={item,id,node,state:adopt?'':'wait',logged:!!adopt}
+ if(item.type==='VNC')node.classList.add('vnc')
  node.textContent='Đang kết nối '+item.type+' · '+item.host+'…'
  node.addEventListener('pointerdown',()=>{if(current!==t)select(t)})
  tabs.push(t);replaceSlot(slot,t);select(t)
@@ -66,40 +67,23 @@ function launchRemote(item,auth={},slot,adopt){
  return t
 }
 function bounds(node){
- const r=node.getBoundingClientRect(),px=n=>Math.round(n*devicePixelRatio)
+ const r=node.getBoundingClientRect(),px=n=>Math.round(n*(node.classList.contains('vnc')?1:devicePixelRatio))
  return {x:px(r.x),y:px(r.y),w:px(r.width),h:px(r.height),visible:!!r.width&&!dlg.open}
 }
 function syncRdp(){
- for(const t of tabs)if(!t.pending&&t.item.type==='RDP'&&t.state!=='dead')run('place',t.id,bounds(t.node))
+ for(const t of tabs)if(!t.pending&&['RDP','VNC'].includes(t.item.type)&&t.state!=='dead')run('place',t.id,bounds(t.node))
 }
 new MutationObserver(syncRdp).observe(dlg,{attributes:true,attributeFilter:['open']})
 window.addEventListener('resize',syncRdp)
 async function startRemote(t,auth){
  const {id,item,node}=t
- if(item.type==='VNC'){
-   const {default:RFB}=await import('./node_modules/@novnc/novnc/core/rfb.js')
-   if(!tabs.includes(t))return
-   node.replaceChildren()
-   node.classList.add('vnc')
-   t.channel={binaryType:'arraybuffer',protocol:'',readyState:0,onopen:null,onmessage:null,onclose:null,onerror:null,
-     send:bytes=>run('write',id,bytes.slice()),close:()=>run('end',id)}
-   const rfb=t.rfb=new RFB(node,t.channel,{credentials:{username:item.user||'',password:auth.password}})
-   rfb.scaleViewport=true
-   rfb.addEventListener('connect',()=>remoteEvent(t,'ready'))
-   rfb.addEventListener('securityfailure',e=>t.reason=e.detail.reason||'Xác thực VNC thất bại')
-   rfb.addEventListener('credentialsrequired',()=>{t.reason='Thiếu thông tin đăng nhập VNC';rfb.disconnect()})
-   rfb.addEventListener('disconnect',()=>run('end',id))
-   auth={}
- }
  await run('start',id,{...item,...auth,rect:bounds(node)})
 }
 function remoteEvent(t,kind,data){
- if(kind==='data')return t.channel.onmessage({data:data.buffer})
- if(kind==='channel'){t.channel.readyState=1;t.channel.onopen();return}
+ if(kind==='focus'){if(current!==t)select(t);return}
  if(kind==='embedded'){syncRdp();return}
  if(kind==='exit'){
    markHistory(t,false);t.state='dead'
-   if(t.channel){t.channel.readyState=3;t.channel.onclose?.({code:1000,wasClean:true,reason:''})}
    t.node.classList.remove('vnc')
    t.node.textContent=t.reason||data||'Đã ngắt kết nối'
    button(t.node,'Kết nối lại','refresh-cw',()=>{closeTab(t);connect(t.item)})

@@ -96,13 +96,14 @@ function workspaceList(){
    },'Xóa workspace')
  }
 }
-function placeholder(item){
+function placeholder(item,id=crypto.randomUUID()){
  const node=box($('#panes'),'pane remote pending')
- const t={item,node,id:crypto.randomUUID(),state:'dead',pending:true}
+ const t={item,node,id,state:'dead',pending:true}
  const name=el('h2');name.textContent=item.type+' · '+item.name;node.append(name)
  const dest=el('p');dest.textContent=item.host+(item.port?':'+item.port:'');node.append(dest)
  button(node,'Kết nối','play',()=>connect(item,t)).className='primary'
  tabs.push(t)
+ return t
 }
 function replaceSlot(slot,t){
  if(!slot||!tabs.includes(slot))return
@@ -126,49 +127,15 @@ function restoreWorkspace(w){
  select(active||tabs[0])
  if(missing)notify('Đã bỏ qua '+missing+' phiên không còn trong danh sách.')
 }
-async function detach(t){
- if(!t||t.moving)return
- if(t.z)return notify('Hãy kết thúc ZMODEM trước khi tách tab.')
- if(recording?.tab===t)return notify('Dừng ghi macro trước khi tách tab.')
- if(t.pending||t.item.type==='VNC'){
-   if(!t.pending&&!confirm('VNC cần kết nối lại trong cửa sổ mới. Đóng phiên hiện tại?'))return
-   await run('workspace',{layout:'one',active:0,sidebar:true,tabs:[ref(t.item)]})
-   if(!t.pending)await run('end',t.id)
-   removeTab(t);return
- }
- if(t.state)return notify('Chỉ có thể tách phiên đang hoạt động.')
- t.moving=true
- try{
-   await run('freeze',t.id)
-   let content
-   if(t.term){
-     await new Promise(resolve=>t.term.write('',resolve))
-     const serializer=new SerializeAddon.SerializeAddon()
-     t.term.loadAddon(serializer)
-     content=serializer.serialize({scrollback:8000})
-     serializer.dispose()
-   }
-   await run('detach',t.id,{id:t.id,item:t.item,monitor:t.monitor,dir:t.dir,custom:t.custom,logging:t.logging,events:t.events,cwd:t.cwd,follow:t.follow,content,cols:t.term?.cols,rows:t.term?.rows})
-   removeTab(t)
- }catch(e){await run('thaw',t.id);notify(e.message)}
- finally{t.moving=false}
-}
 async function bootApp(){
  appearance();profiles()
  const boot=await run('boot')
  if(boot?.maintenance)return
- if(boot?.workspace)return restoreWorkspace(boot.workspace)
- if(!boot?.tab)return openTab(local())
- const d=boot.tab
- const t=d.content===undefined?launchRemote(d.item,{},null,d):openTab(d.item,{},null,d)
- await run('claim',t.id)
- if(t.term){
-   t.moving=false
-   run('resize',t.id,t.term.cols,t.term.rows)
-   updateMetrics()
- }
- if(d.dir)listFiles(t,d.dir)
- syncRdp()
+ if(boot?.workspace)restoreWorkspace(boot.workspace)
+ else if(!boot?.empty)openTab(local())
+ else select(null)
+ const number=await run('tabsReady')
+ $('#windowNumber').textContent='·  Cửa sổ '+number
 }
 $('#settings').onclick=settings
 $('#workspace').onclick=workspaceList

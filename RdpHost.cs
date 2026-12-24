@@ -12,7 +12,7 @@ class Desktop : AxHost {
 class Request {
     public string parent, host, user;
     public int port, x,y,w,h;
-    public bool visible;
+    public bool visible, confirmParent;
 }
 class RdpHost : Form {
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
@@ -42,6 +42,7 @@ class RdpHost : Form {
                 if(GetParent(Handle)==target)parent=target;
             }
         }
+        if(req.confirmParent)Console.WriteLine(GetParent(Handle).ToString()==req.parent?"MOVED":"REJECTED");
         if(!req.visible){Hide();return;}
         MoveWindow(Handle,req.x,req.y,req.w,req.h,true);
         if(!Visible) Show();

@@ -147,13 +147,14 @@ function status(){
  $('footer small').textContent=current?.term?current.term.cols+' × '+current.term.rows:current?.item.type||''
 }
 function render(){
+ document.title=current?.item.name||'Xterm Session'
  const bar=$('#tabs');bar.replaceChildren()
  for(const t of tabs){
    const b=button(bar,t.item.name,null,()=>select(t))
    b.className='tab'+(current===t?' selected':'')
    const dot=el('em');dot.className=t.state;b.prepend(dot)
    const x=icon('x');x.onclick=e=>{e.stopPropagation();closeTab(t)};b.append(x)
-   b.oncontextmenu=e=>{e.preventDefault();detach(t)}
+   bindTab(b,t)
    b.onauxclick=e=>{if(e.button===1)closeTab(t)}
  }
  button(bar,'','plus',()=>openTab(local()),'Terminal mới · Ctrl+Shift+T')
@@ -168,6 +169,7 @@ function select(t){
  const start=Math.max(0,Math.min(tabs.length-count(),Math.floor(tabs.indexOf(t)/count())*count()))
  $('#panes').className=layout
  tabs.forEach((a,i)=>{
+   a.node.style.order=i
    a.node.hidden=i<start||i>=start+count()
    a.node.classList.toggle('focused',a===t)
  })
@@ -191,7 +193,7 @@ function closeTab(t){
 function removeTab(t){
  if(searching===t)closeFind()
  clearTimeout(t.copyTimer)
- t.observer?.disconnect();t.term?.dispose();t.rfb?.disconnect();t.node.remove()
+ t.observer?.disconnect();t.term?.dispose();t.node.remove()
  tabs.splice(tabs.indexOf(t),1)
  select(current===t?tabs.at(-1):current)
 }
@@ -206,7 +208,7 @@ function openTab(item,auth={},slot,adopt){
    t.moving=!!adopt
    t.cpuTrail=[]
  }
- if(adopt){t.cwd=adopt.cwd;t.follow=adopt.follow}
+ if(adopt){t.cwd=adopt.cwd;t.follow=adopt.follow;t.restoring=true;t.moving=true}
  tabs.push(t);replaceSlot(slot,t);term.loadAddon(fit);term.open(node)
  node.onmousedown=()=>{if(current!==t)select(t)}
  term.onData(d=>{
@@ -217,14 +219,20 @@ function openTab(item,auth={},slot,adopt){
  })
  term.onResize(({cols,rows})=>{run('resize',id,cols,rows);status()})
  setupTerminal(t)
- if(adopt)term.write(adopt.content)
+ if(adopt)t.restored=new Promise(resolve=>term.write(adopt.content,()=>{
+   t.restoring=false
+   if(node.clientWidth)fit.fit()
+   if(adopt.offset)term.scrollToLine(Math.max(0,term.buffer.active.baseY-adopt.offset))
+   resolve()
+ }))
  else if(prefs.message)term.writeln(prefs.message.replace(/[\x00-\x1f\x7f-\x9f]/g,''))
  if(!adopt)run('start',id,{...item,...auth}).catch(e=>{addEvent(t,e.message);markHistory(t,false);t.state='dead';term.writeln(e.message);render()})
  select(t)
- t.observer=new ResizeObserver(()=>{if(node.clientWidth)fit.fit()});t.observer.observe(node)
+ t.observer=new ResizeObserver(()=>{if(!t.restoring&&node.clientWidth)fit.fit()});t.observer.observe(node)
  return t
 }
 api.listen((id,kind,data)=>{
+ if(kind==='tabs')return tabEvent(data)
  if(kind==='vault')return refreshVault()
  const t=tabs.find(a=>a.id===id);if(!t)return
  if(!t.term&&kind!=='files'&&kind!=='notice')return remoteEvent(t,kind,data)
@@ -248,16 +256,19 @@ api.listen((id,kind,data)=>{
 
 async function listFiles(t,path){
  const seq=t.listSeq=(t.listSeq||0)+1
+ t.requestedDir=path
  let files
  try{files=await run('list',t.id,path)}
  catch(e){
+   if(t.listSeq===seq)t.requestedDir=null
    if(!t.term&&!t.dir&&t.state!=='dead'){
      t.node.textContent=e.message
      button(t.node,'Thử lại','refresh-cw',()=>listFiles(t,path))
    }else notify(e.message)
    return
  }
- if(t.state==='dead'||t.listSeq!==seq)return
+ if(!tabs.includes(t)||t.state==='dead'||t.listSeq!==seq)return
+ t.requestedDir=null
  t.dir=path;t.files=files.sort((a,b)=>b.dir-a.dir||a.name.localeCompare(b.name))
  if(!t.term)drawFiles(t,t.node)
  else if(current===t)showFiles()
