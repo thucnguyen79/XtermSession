@@ -86,7 +86,7 @@ function remoteEvent(t,kind,data){
    markHistory(t,false);t.state='dead'
    t.node.classList.remove('vnc')
    t.node.textContent=t.reason||data||'Đã ngắt kết nối'
-   button(t.node,'Kết nối lại','refresh-cw',()=>{closeTab(t);connect(t.item)})
+   button(t.node,'Kết nối lại','refresh-cw',()=>reconnect(t))
  }else if(kind==='ready'){markHistory(t,true);t.state=''}
  render()
 }

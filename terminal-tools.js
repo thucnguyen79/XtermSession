@@ -428,7 +428,7 @@ function sessionManager(){
    button(row,'','eye',act(()=>select(t)),'Chuyển đến')
    button(row,'','copy',act(()=>connect(t.item)),'Mở thêm phiên')
    if(!t.state)button(row,'','unplug',act(()=>{if(confirm('Ngắt '+t.item.name+'?'))run('end',t.id)}),'Ngắt kết nối')
-   else if(t.state==='dead')button(row,'','refresh-cw',act(()=>connect(t.item,t.pending?t:null)),'Kết nối lại')
+   else if(t.state==='dead')button(row,'','refresh-cw',act(()=>reconnect(t)),'Kết nối lại')
    button(row,'','x',act(()=>closeTab(t)),'Đóng tab')
  }
 }

@@ -111,6 +111,7 @@ function replaceSlot(slot,t){
  tabs.pop()
  tabs[index]=t
  slot.node.replaceWith(t.node)
+ disposeTab(slot)
 }
 function restoreWorkspace(w){
  layout=w.layout

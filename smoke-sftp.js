@@ -124,6 +124,19 @@ module.exports=async function checkSftp(js,waitFor,wc,childWindow,back){
    await js("window.confirm=()=>true;$('.CodeMirror').CodeMirror.setValue('print(42)');$('#ok').click()")
    await waitFor('!dlg.open')
    if(content!=='print(42)')throw Error('SFTP editor failed')
+   const position=await js('tabs.indexOf(current)'),count=await js('tabs.length')
+   await js("run('end',current.id)")
+   await waitFor("current.state==='dead'")
+   for(const password of ['invalid','testing']){
+     const previous=await js('current.id')
+     await js("current.term.input('\\r');true")
+     await waitFor("dlg.open&&$('[name=password]')")
+     await js("fillForm({password:"+JSON.stringify(password)+"});true")
+     const expected=password==='testing'?"current.state===''&&current.dir==='/demo'":"current.state==='dead'"
+     await waitFor("!dlg.open&&current.id!=="+JSON.stringify(previous)+"&&"+expected)
+     if(!await js("tabs.length==="+count+"&&tabs.indexOf(current)==="+position))throw Error('Reconnect created or moved a tab')
+   }
+   console.log('SSH reconnect after exit and authentication failure stays in the same tab PASS')
    await js("closeTab(current);delete window.confirm;true")
    console.log('SSH OSC 7 and SFTP editor PASS')
  }finally{dialog.showMessageBox=original;child.disconnect()}

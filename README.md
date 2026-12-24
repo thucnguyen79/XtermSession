@@ -1,4 +1,4 @@
-# Xterm Session 0.6.1
+# Xterm Session 0.6.2
 
 ## Quản lý tab và cửa sổ
 
@@ -12,6 +12,8 @@ Nhấp chuột phải **trên tên tab** để mở menu. Chuột phải trong n
 Ứng dụng giữ tiến trình, lịch sử cuộn trong giới hạn đã cấu hình, kết nối và đường dẫn SFTP khi chuyển. VNC di chuyển cả khung hình và bộ giải mã. RDP cần Windows cho phép chạy RdpHost.exe. Cửa sổ nguồn tự đóng khi chuyển hết tab sang cửa sổ có sẵn. Khi tách tab cuối cùng sang cửa sổ mới, cửa sổ gốc vẫn mở để có thể gộp lại.
 
 Nếu một tab đang kết nối, đang ghi macro, truyền ZMODEM hoặc cửa sổ đang mở hộp thoại, ứng dụng giữ tab tại chỗ. Hãy hoàn tất thao tác rồi thử gộp lại. Đóng ứng dụng để cập nhật vẫn kết thúc các kết nối đang chạy.
+
+Khi phiên terminal kết thúc, nhấn **Enter** để kết nối lại tại vị trí tab hiện tại. Với các giao thức có nút **Kết nối lại**, nút này cũng dùng lại vị trí tab.
 
 ## Tùy chỉnh quy tắc tô màu
 

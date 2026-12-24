@@ -81,7 +81,8 @@ function profile(item={}){
  if($('#browse'))$('#browse').onclick=async()=>{const p=await run('key');if(p)$('[name=key]').value=p}
 }
 function connect(item,slot){
- if(!item.id)return openTab(item)
+ if(slot&&(!tabs.includes(slot)||slot.state!=='dead'||slot.moving))return
+ if(!item.id)return openTab(item,{},slot)
  if(item.needsKey&&!item.key)return profile(item)
  if(['RDP','VNC','Serial','Telnet'].includes(item.type))return launchRemote(item,{},slot)
  if(item.credential&&!vaultState.unlocked)return master('unlock',()=>connect(item,slot))
@@ -92,6 +93,12 @@ function connect(item,slot){
  (item.jump?input('jumpPassword','Mật khẩu máy trung gian','password'):''),
  'Kết nối',auth=>launchRemote(item,auth,slot))
  $('#fields p').textContent=(item.type==='FTP'?'FTP không mã hóa mật khẩu. ':'')+(c?c.name+' · '+c.user+'@':item.user?item.user+'@':'')+item.host+':'+item.port+(item.jump?' qua '+item.jump+':'+item.jumpPort:'')+(item.key?' · Khóa '+item.key:'')
+}
+function reconnect(t){
+ if(dlg.open||t.state!=='dead'||t.moving)return
+ select(t)
+ // Reload the saved profile in case its credentials or connection settings were edited.
+ connect(sshProfiles().find(item=>item.id===t.item.id)||t.item,t)
 }
 function local(type=prefs.shell){return {type,name:type}}
 function profiles(){
@@ -190,21 +197,24 @@ function closeTab(t){
  if(recording?.tab===t)finishRecording()
  run('end',t.id);removeTab(t)
 }
-function removeTab(t){
+function disposeTab(t){
  if(searching===t)closeFind()
  clearTimeout(t.copyTimer)
  t.observer?.disconnect();t.term?.dispose();t.node.remove()
+}
+function removeTab(t){
+ disposeTab(t)
  tabs.splice(tabs.indexOf(t),1)
  select(current===t?tabs.at(-1):current)
 }
 function openTab(item,auth={},slot,adopt){
  const term=new Terminal({...terminalOptions(),allowProposedApi:true,cursorBlink:true,lineHeight:1.17,scrollback:8000,cols:adopt?.cols||80,rows:adopt?.rows||24})
  const node=box($('#panes'),'pane'),fit=new FitAddon.FitAddon(),id=adopt?.id||crypto.randomUUID()
- const t={term,node,id,item,fit,custom:adopt?.custom,events:adopt?.events||[],logging:adopt?.logging,state:adopt?'':'wait',logged:!!adopt}
+ const t={term,node,id,item,fit,custom:adopt?.custom??slot?.custom,events:adopt?.events||[],logging:adopt?.logging,state:adopt?'':'wait',logged:!!adopt}
  if(item.type==='SSH')trackDirectory(t)
  if(item.type==='SSH'||shells.includes(item.type)){
    t.monitorKey='monitor:'+JSON.stringify([item.type,item.id||item.host||'',item.port||''])
-   t.monitor=adopt?.monitor??read(t.monitorKey,true)
+   t.monitor=adopt?.monitor??slot?.monitor??read(t.monitorKey,true)
    t.moving=!!adopt
    t.cpuTrail=[]
  }
@@ -213,7 +223,7 @@ function openTab(item,auth={},slot,adopt){
  node.onmousedown=()=>{if(current!==t)select(t)}
  term.onData(d=>{
    if(t.moving)return
-   if(t.state==='dead'){if(d==='\r')connect(item);return}
+   if(t.state==='dead'){if(d==='\r')reconnect(t);return}
    if(recording?.tab===t)recording.data+=d
    run('write',id,d)
  })
