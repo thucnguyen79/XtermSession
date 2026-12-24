@@ -88,9 +88,36 @@ Kho tài khoản dùng cho SSH, SFTP và FTPS. Tránh nhập bí mật qua Telne
 - Bấm ngôi sao để ghim hoặc bỏ ghim phiên. Dùng biểu tượng lịch sử để xem 150 lần kết nối mạng và Serial gần nhất, mở lại hoặc xóa lịch sử. Chỉ lưu mã phiên, thời gian và kết quả. Nếu đổi tên cấu hình, lịch sử sẽ hiện tên mới. Yêu thích, lịch sử và workspace chỉ lưu trên máy hiện tại.
 - Trong **Cài đặt**, chọn chủ đề Đêm xanh, Than chì, Đại dương hoặc Ban ngày, phông chữ, cỡ chữ, màu nền terminal, màu chữ và màu con trỏ. Cài đặt hiển thị có trong JSON xuất ra. Phông chữ phụ thuộc vào máy Windows.
 
-### Điều kiện chạy RDP
+## Phê duyệt riêng RdpHost.exe trong Windows Application Control
 
-Nếu Windows Application Control chặn RdpHost.exe (mã 4551), RDP không khởi động được. Liên hệ quản trị viên để đánh giá tệp và quy trình ký số của tổ chức. Bản Windows chưa ký số. Các giao thức khác không cần RdpHost.exe.
+Khi RDP báo lỗi khởi động, mở **Event Viewer → Applications and Services Logs → Microsoft → Windows → CodeIntegrity → Operational**. Tìm sự kiện **3077** trùng thời điểm thử và ghi lại đường dẫn tệp cùng mã chính sách. Sự kiện này xác nhận App Control đã chặn tệp. [Hướng dẫn chẩn đoán của Microsoft](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/operations/appcontrol-debugging-and-troubleshooting)
+
+1. Từ thư mục chứa `XtermSession.exe`, xác định đúng tệp trợ giúp của bản sẽ chạy. Gửi quản trị viên tệp đã xác minh nguồn gốc, kết quả SHA-256 và mã chính sách từ sự kiện 3077.
+
+   ```powershell
+   $rdpHelper = Resolve-Path -LiteralPath './resources/app/RdpHost.exe'
+   Get-FileHash -LiteralPath $rdpHelper.Path -Algorithm SHA256
+   Get-AuthenticodeSignature -LiteralPath $rdpHelper.Path | Select-Object Status
+   ```
+
+2. Trong **App Control for Business Wizard**, quản trị viên chọn **New Policy → Supplemental Policy** và XML của chính sách cơ sở đang chặn, nếu chính sách đó hỗ trợ bổ sung. Trong **Custom Rules**, tạo quy tắc **Allow** theo **File Hash** từ tệp `RdpHost.exe` đã xác minh. Wizard tính hash dùng trong chính sách từ tệp tham chiếu. SHA-256 ở bước 1 dùng để đối chiếu khi bàn giao. Bản dựng có nội dung tệp khác cần được duyệt lại. [Tạo chính sách bổ sung và quy tắc theo hash](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/appcontrol-wizard-create-supplemental-policy)
+3. Triển khai cho máy thử qua kênh quản lý của tổ chức, chẳng hạn Intune. Nếu chính sách cơ sở yêu cầu ký chính sách bổ sung, không hỗ trợ bổ sung hoặc có quy tắc **Deny** áp dụng cho tệp, quản trị viên xử lý điều kiện đó theo quy trình phê duyệt của tổ chức. [Triển khai qua Intune](https://learn.microsoft.com/en-us/intune/intune-service/protect/endpoint-security-app-control-policy) · [Cách nhiều chính sách cùng áp dụng](https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/deploy-multiple-appcontrol-policies)
+4. Sau khi chính sách có hiệu lực, mở một tab RDP mới. Nếu vẫn bị chặn, gửi sự kiện 3077 mới nhất cho quản trị viên để đối chiếu chính sách và đường dẫn tệp.
+
+### Kiểm thử tách và gộp trên phiên RDP thật
+
+1. Kết nối tới máy Windows thử nghiệm trong Xterm Session. Mở Notepad trên máy từ xa và gõ một dòng để kiểm tra trạng thái phiên.
+2. Trên máy chạy Xterm Session, ghi lại PID và kết nối TCP của `RdpHost.exe` đến máy thử. Nếu có nhiều phiên, đối chiếu `RemoteAddress` và `RemotePort` để chọn đúng kết nối.
+
+   ```powershell
+   Get-Process -Name RdpHost | ForEach-Object {
+     Get-NetTCPConnection -OwningProcess $_.Id -State Established |
+       Select-Object OwningProcess, LocalAddress, LocalPort, RemoteAddress, RemotePort, CreationTime
+   }
+   ```
+
+3. Nhấp chuột phải vào **tên tab → Tách sang cửa sổ mới**. Xác nhận Notepad vẫn mở, gõ thêm một dòng và chạy lại lệnh đối chiếu. Sau đó chọn **Gộp về cửa sổ chính** và lặp lại kiểm tra.
+4. Đạt khi cả ba lần ghi nhận đều có cùng PID, địa chỉ và cổng TCP hai đầu, cùng `CreationTime`. Notepad phải giữ nội dung và phiên không hiện lại màn hình đăng nhập. Lệnh `npm run rdp` chỉ kiểm tra khởi động trình trợ giúp và bắt tay cục bộ. Để xác nhận giữ kết nối khi chuyển tab, cần thực hiện phép thử trên máy Windows thật như trên.
 
 ## Nâng cấp từ v0.1 đến v0.3
 
